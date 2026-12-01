@@ -1,30 +1,32 @@
 <?php
 require_once __DIR__ . '/config/db.php';
+$pdo = conectarDb();
 
-if (!empty($_SESSION['usuario_id'])) {
+if (usuarioAutenticado($pdo)) {
     header('Location: panel.php');
     exit;
 }
 
 $error = '';
+$correo = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $correo = trim($_POST['correo'] ?? '');
+    $correo = is_string($_POST['correo'] ?? null) ? trim($_POST['correo']) : '';
     $password = $_POST['password'] ?? '';
 
-    $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE correo = ? LIMIT 1");
+    $stmt = $pdo->prepare('SELECT id, password_hash, activo FROM usuarios WHERE correo = ? LIMIT 1');
     $stmt->execute([$correo]);
     $usuario = $stmt->fetch();
 
-    if ($usuario && hash('sha256', $password) === $usuario['password_hash']) {
-        if ((int)$usuario['activo'] !== 1) {
+    if ($usuario && is_string($password) && hash_equals($usuario['password_hash'], hash('sha256', $password))) {
+        try {
+            if ((int)$usuario['activo'] === 1 && abrirSesion($pdo, (int)$usuario['id'])) {
+                header('Location: panel.php');
+                exit;
+            }
             $error = 'Esta cuenta se encuentra desactivada. Contacte al administrador del taller.';
-        } else {
-            $_SESSION['usuario_id'] = (int)$usuario['id'];
-            $_SESSION['nombre']     = $usuario['nombre'];
-            $_SESSION['correo']     = $usuario['correo'];
-            $_SESSION['rol']        = $usuario['rol'];
-            header('Location: panel.php');
-            exit;
+        } catch (Throwable $ex) {
+            error_log('Proservis: ' . $ex->getMessage());
+            $error = 'No se pudo iniciar sesión. Intenta de nuevo o contacta al taller.';
         }
     } else {
         $error = 'Correo electrónico o contraseña incorrectos.';
@@ -102,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="form-group">
                         <label for="correo">Correo electrónico</label>
                         <input type="email" id="correo" name="correo" required autocomplete="email"
-                               placeholder="usuario@proservis.local" value="<?= e($_POST['correo'] ?? '') ?>">
+                               placeholder="usuario@proservis.local" value="<?= e($correo) ?>">
                     </div>
 
                     <div class="form-group">
@@ -116,7 +118,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <div class="login-row">
-                        <label class="check"><input type="checkbox" name="recordar"> Recordar mi sesión</label>
                         <a href="#ayuda-acceso">Olvidé mi contraseña</a>
                     </div>
 
@@ -131,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <footer class="login-foot">
                 <span>© <?= date('Y') ?> Proservis</span>
-                <a href="#">Aviso de privacidad</a>
+                <a href="privacidad.php">Aviso de privacidad</a>
             </footer>
         </main>
     </div>

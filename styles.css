@@ -151,9 +151,7 @@ body {
 }
 .toggle-pass svg { width: 1em; height: 1em; }
 .password-wrap input[type="text"] + .toggle-pass .eye-slash { display: none; }
-.login-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6em; margin-bottom: 2em; font-size: 0.75em; }
-.login-row .check { display: inline-flex; align-items: center; gap: 0.6em; color: #62758D; cursor: pointer; }
-.login-row input[type="checkbox"] { width: 1.25em; height: 1.25em; font: inherit; accent-color: #204F82; }
+.login-row { display: flex; justify-content: flex-end; margin-bottom: 2em; font-size: 0.75em; }
 .login-row a { color: #194E81; font-weight: 600; text-decoration: none; }
 .login-form-box .btn-login {
     display: flex;

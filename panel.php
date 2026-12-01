@@ -1,15 +1,17 @@
 <?php
 require_once __DIR__ . '/config/db.php';
+$pdo = conectarDb();
 
-if (empty($_SESSION['usuario_id'])) {
+$usuario = usuarioAutenticado($pdo);
+if (!$usuario) {
     header('Location: index.php');
     exit;
 }
 
-$usuarioId = (int)$_SESSION['usuario_id'];
-$nombreUsr = $_SESSION['nombre'];
-$correoUsr = $_SESSION['correo'];
-$rol       = $_SESSION['rol'];
+$usuarioId = (int)$usuario['id'];
+$nombreUsr = $usuario['nombre'];
+$correoUsr = $usuario['correo'];
+$rol       = $usuario['rol'];
 
 $vistaDefault = match ($rol) {
     'coordinador' => 'bandeja',
@@ -178,7 +180,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                 <?php foreach ($ordenes as $o): ?>
                                     <tr>
                                         <th scope="row"><span class="folio-tag"><?= e($o['folio']) ?></span></th>
-                                        <td><strong><?= e($o['cliente_nombre']) ?></strong><br><small><?= e($o['cliente_tel']) ?></small></td>
+                                        <td><strong><?= e($o['cliente_nombre']) ?></strong><br><small><?= e($o['cliente_tel'] ?? 'Sin teléfono registrado') ?></small></td>
                                         <td><?= e($o['tipo_equipo']) ?> · <?= e($o['marca_modelo']) ?></td>
                                         <td><span class="badge <?= badgeClass($o['estado']) ?>">● <?= e($o['estado']) ?></span></td>
                                         <td><?= e($o['tecnico_nombre'] ?? 'Sin asignar') ?></td>
@@ -285,7 +287,8 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                 if (!$orden) {
                     echo '<p class="alert-danger">Orden no encontrada.</p>';
                 } else {
-                    $tecnicos = $pdo->query("SELECT id, nombre FROM usuarios WHERE rol = 'tecnico' AND activo = 1")->fetchAll();
+                    $cerrada = ordenEstaCerrada($orden['estado']);
+                    $tecnicos = $cerrada ? [] : $pdo->query("SELECT id, nombre FROM usuarios WHERE rol = 'tecnico' AND activo = 1")->fetchAll();
                     $stmtBit = $pdo->prepare("SELECT b.*, u.nombre AS autor, u.rol AS autor_rol
                                               FROM bitacora_orden b JOIN usuarios u ON b.usuario_id = u.id
                                               WHERE b.orden_id = ? ORDER BY b.id DESC");
@@ -311,7 +314,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                 <div><dt>FOLIO</dt><dd><?= e($orden['folio']) ?></dd></div>
                                 <div><dt>RECEPCIÓN</dt><dd><?= e(date('d/m/Y H:i', strtotime($orden['fecha_recepcion']))) ?></dd></div>
                                 <div><dt>CLIENTE</dt><dd><?= e($orden['cliente_nombre']) ?></dd></div>
-                                <div><dt>CONTACTO</dt><dd><?= e($orden['cliente_tel']) ?> · <?= e($orden['cliente_correo']) ?></dd></div>
+                                <div><dt>CONTACTO</dt><dd><?= e($orden['cliente_tel'] ?? 'Sin teléfono registrado') ?> · <?= e($orden['cliente_correo']) ?></dd></div>
                                 <div><dt>EQUIPO</dt><dd><?= e($orden['tipo_equipo']) ?> · <?= e($orden['marca_modelo']) ?></dd></div>
                                 <div><dt>TÉCNICO ASIGNADO</dt><dd><?= e($orden['tecnico_nombre'] ?? 'Sin asignar') ?></dd></div>
                             </dl>
@@ -340,6 +343,9 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                             <input type="hidden" name="accion" value="actualizar_orden">
                             <input type="hidden" name="orden_id" value="<?= (int)$orden['id'] ?>">
 
+                            <?php if ($cerrada): ?>
+                            <p class="alert-info">Esta orden está cerrada. Puedes añadir un comentario a la bitácora.</p>
+                            <?php else: ?>
                             <div class="form-group">
                                 <label for="tecnico_id">Reasignar técnico</label>
                                 <select id="tecnico_id" name="tecnico_id">
@@ -355,20 +361,26 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                             <div class="form-group">
                                 <label for="estado_orden">Estado de la orden</label>
                                 <select id="estado_orden" name="estado">
-                                    <?php foreach (['Recibida','Asignada','En espera de repuesto','En reparación','Lista para entrega'] as $est): ?>
-                                        <option value="<?= $est ?>" <?= $orden['estado'] === $est ? 'selected' : '' ?>><?= $est ?></option>
+                                    <?php foreach (ESTADOS_ORDEN_ABIERTA as $est): ?>
+                                        <option value="<?= e($est) ?>" <?= $orden['estado'] === $est ? 'selected' : '' ?>><?= e($est) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
+                            <?php endif; ?>
 
                             <div class="form-group">
                                 <label for="comentario">Comentario para la bitácora</label>
-                                <textarea id="comentario" name="comentario" rows="2" placeholder="Observación opcional..."></textarea>
+                                <textarea id="comentario" name="comentario" rows="2" <?= $cerrada ? 'required' : 'placeholder="Observación opcional..."' ?>></textarea>
                             </div>
 
+                            <?php if ($cerrada): ?>
+                            <button type="submit" name="subaccion" value="comentar" class="btn btn-primary">Guardar comentario</button>
+                            <?php else: ?>
                             <div class="btn-stack">
                                 <button type="submit" name="subaccion" value="guardar" class="btn btn-primary">Guardar cambios</button>
+                                <?php if ($orden['estado'] === 'Lista para entrega'): ?>
                                 <button type="submit" name="subaccion" value="entregar" class="btn btn-success">✓ Marcar entregada en mostrador</button>
+                                <?php endif; ?>
                                 <button type="button" id="btn-abrir-cancelar" class="btn btn-danger-outline">✕ Cancelar orden</button>
                             </div>
 
@@ -384,6 +396,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                     <button type="button" id="btn-cerrar-cancelar" class="btn btn-secondary">Volver</button>
                                 </div>
                             </div>
+                            <?php endif; ?>
                         </form>
                     </aside>
                 </div>
@@ -459,9 +472,9 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                 <div class="form-group">
                                     <label for="estado_tec">Estado técnico *</label>
                                     <select id="estado_tec" name="estado" required>
-                                        <option value="En reparación" <?= $ordenActiva['estado'] === 'En reparación' ? 'selected' : '' ?>>En reparación</option>
-                                        <option value="En espera de repuesto" <?= $ordenActiva['estado'] === 'En espera de repuesto' ? 'selected' : '' ?>>En espera de repuesto</option>
-                                        <option value="Lista para entrega" <?= $ordenActiva['estado'] === 'Lista para entrega' ? 'selected' : '' ?>>Lista para entrega</option>
+                                        <?php foreach (ESTADOS_INTERVENCION as $est): ?>
+                                            <option value="<?= e($est) ?>" <?= $ordenActiva['estado'] === $est ? 'selected' : '' ?>><?= e($est) ?></option>
+                                        <?php endforeach; ?>
                                     </select>
                                 </div>
 
@@ -492,9 +505,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
             <?php
             // VISTA 2.1: MIS ÓRDENES (CLIENTE - SOLO LECTURA)
             elseif ($vista === 'mis_ordenes' && $rol === 'cliente'):
-                $stmt = $pdo->prepare("SELECT o.*, t.nombre AS tecnico_nombre
-                                       FROM ordenes o LEFT JOIN usuarios t ON o.tecnico_id = t.id
-                                       WHERE o.cliente_id = ? ORDER BY o.id DESC");
+                $stmt = $pdo->prepare("SELECT * FROM ordenes WHERE cliente_id = ? ORDER BY id DESC");
                 $stmt->execute([$usuarioId]);
                 $misOrdenes = $stmt->fetchAll();
 
@@ -519,13 +530,13 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                     'Asignada' => 2,
                     'En reparación', 'En espera de repuesto' => 3,
                     'Lista para entrega', 'Entregada' => 4,
-                    default => 1,
+                    default => 0,
                 };
             ?>
                 <div class="page-header">
                     <div>
                         <h1>Mis órdenes de servicio (2.1)</h1>
-                        <p>Consulta de estado en tiempo real (Vista de solo lectura).</p>
+                        <p>Consulta el estado y el último avance de tus equipos.</p>
                     </div>
                 </div>
 
@@ -538,14 +549,16 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                             </div>
                             <p><?= e($ordenActual['tipo_equipo']) ?> · <?= e($ordenActual['marca_modelo']) ?></p>
 
+                            <?php if ($pasoActual > 0): ?>
                             <ol class="stepper" aria-label="Progreso de reparación">
                                 <li class="<?= $pasoActual >= 1 ? 'step-done' : '' ?>">1. Recibida</li>
                                 <li class="<?= $pasoActual >= 2 ? 'step-done' : '' ?>">2. Asignada</li>
                                 <li class="<?= $pasoActual >= 3 ? 'step-done' : '' ?>">3. En reparación</li>
                                 <li class="<?= $pasoActual >= 4 ? 'step-done' : '' ?>">4. Lista para entrega</li>
                             </ol>
+                            <?php endif; ?>
 
-                            <div class="alert-success">
+                            <div class="<?= $ordenActual['estado'] === 'Cancelada' ? 'alert-warning' : 'alert-success' ?>">
                                 <strong>Último avance del taller:</strong>
                                 <p><?= e($ultimoAvance) ?></p>
                             </div>
@@ -562,10 +575,15 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                             </ul>
                         </aside>
                     </div>
+                <?php elseif (isset($_GET['id'])): ?>
+                    <p class="alert-warning">El folio solicitado no está disponible en tu cuenta.</p>
                 <?php endif; ?>
 
                 <section class="card">
                     <h2>Historial de folios</h2>
+                    <?php if (!$misOrdenes): ?>
+                        <p>Aún no tienes órdenes de servicio. El taller registrará tu orden cuando reciba tu equipo.</p>
+                    <?php else: ?>
                     <div class="table-responsive">
                         <table>
                             <caption class="sr-only">Historial de órdenes del cliente</caption>
@@ -591,6 +609,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                             </tbody>
                         </table>
                     </div>
+                    <?php endif; ?>
                 </section>
 
             <?php
@@ -641,6 +660,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                                 <form method="POST" action="acciones.php">
                                                     <input type="hidden" name="accion" value="toggle_usuario">
                                                     <input type="hidden" name="target_id" value="<?= (int)$p['id'] ?>">
+                                                    <input type="hidden" name="activo" value="<?= (int)$p['activo'] === 1 ? '0' : '1' ?>">
                                                     <button type="submit" class="btn btn-secondary">
                                                         <?= (int)$p['activo'] === 1 ? 'Desactivar' : 'Reactivar' ?>
                                                     </button>
