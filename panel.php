@@ -568,8 +568,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                             <h2>Información para retiro en mostrador</h2>
                             <p>Proservis opera exclusivamente en sucursal física (sin envíos a domicilio).</p>
                             <ul class="info-list">
-                                <li><strong>Horario:</strong> Lunes a Viernes 09:00 – 18:30 hrs</li>
-                                <li><strong>Sábados:</strong> 09:30 – 14:00 hrs</li>
+                                <?php require __DIR__ . '/includes/horario-taller.php'; ?>
                                 <li><strong>Teléfono local:</strong> (55) 4820-9100</li>
                                 <li><strong>Dirección:</strong> Av. Tecnológico #415, Local B</li>
                             </ul>

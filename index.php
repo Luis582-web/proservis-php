@@ -86,10 +86,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </aside>
 
         <main id="contenido-principal" class="login-main">
-            <p class="login-top-help">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-                ¿Necesitas ayuda? Contacta al taller
-            </p>
+            <details class="login-hours">
+                <summary>Horario del taller</summary>
+                <ul>
+                    <?php require __DIR__ . '/includes/horario-taller.php'; ?>
+                </ul>
+            </details>
 
             <section class="login-form-box" aria-labelledby="titulo-login">
                 <p class="login-kicker">Bienvenido a Proservis</p>

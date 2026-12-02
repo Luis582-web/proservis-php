@@ -56,7 +56,7 @@ body {
     background: #12263F;
     color: #fff;
 }
-.hero-brand, .hero-brand-icon, .hero-kicker, .hero-note, .login-top-help {
+.hero-brand, .hero-brand-icon, .hero-kicker, .hero-note {
     display: flex;
     align-items: center;
     gap: 0.55em;
@@ -105,8 +105,8 @@ body {
 }
 .hero-steps { list-style: none; display: flex; justify-content: space-between; font-size: 0.82em; font-weight: 500; }
 .hero-steps span { display: block; font-size: 0.84em; margin-bottom: 0.68em; }
-.hero-note, .login-top-help { font-size: 0.75em; }
-.hero-note svg, .login-top-help svg, .login-info svg { width: 1.25em; height: 1.25em; flex-shrink: 0; }
+.hero-note, .login-hours { font-size: 0.75em; }
+.hero-note svg, .login-info svg { width: 1.25em; height: 1.25em; flex-shrink: 0; }
 
 .login-main {
     display: flex;
@@ -115,7 +115,25 @@ body {
     padding: 5vh 16.25% 3.5vh;
     background: #fff;
 }
-.login-top-help { justify-content: flex-end; color: #62758D; }
+.login-hours { align-self: flex-end; max-width: 100%; color: #194E81; }
+.login-hours summary {
+    width: fit-content;
+    margin-inline-start: auto;
+    padding: 0.5rem 0.25rem;
+    min-height: 44px;
+    align-content: center;
+    cursor: pointer;
+}
+.login-hours summary:hover { text-decoration: underline; }
+.login-hours ul {
+    list-style: none;
+    padding: 0.65rem 1rem;
+    border: 1px solid #DCE5EF;
+    border-radius: 0.5rem;
+    background: #F8FAFC;
+    color: #243C57;
+    line-height: 1.7;
+}
 .login-form-box { width: 100%; margin-block: auto; padding-block: 2em; }
 .login-kicker { color: #194E81; }
 .login-form-box h1 { font-size: 2em; line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; margin: 0.42em 0; }
