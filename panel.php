@@ -32,7 +32,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Proservis · Panel Operativo</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=<?= filemtime(__DIR__ . '/styles.css') ?>">
 </head>
 <body>
     <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
@@ -62,21 +62,21 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
             <nav id="nav-principal" class="sidebar-nav">
                 <ul>
                     <?php if ($rol === 'coordinador'): ?>
-                        <li><a href="panel.php?vista=bandeja" class="<?= $vista === 'bandeja' ? 'active' : '' ?>">Bandeja de órdenes (2.2)</a></li>
-                        <li><a href="panel.php?vista=nueva_orden" class="<?= $vista === 'nueva_orden' ? 'active' : '' ?>">+ Nueva orden (2.3)</a></li>
+                        <li><a href="panel.php?vista=bandeja" class="<?= $vista === 'bandeja' ? 'active' : '' ?>">Bandeja de órdenes</a></li>
+                        <li><a href="panel.php?vista=nueva_orden" class="<?= $vista === 'nueva_orden' ? 'active' : '' ?>">+ Nueva orden</a></li>
                     <?php elseif ($rol === 'tecnico'): ?>
-                        <li><a href="panel.php?vista=cola_tecnico" class="<?= $vista === 'cola_tecnico' ? 'active' : '' ?>">Cola del técnico (2.4)</a></li>
+                        <li><a href="panel.php?vista=cola_tecnico" class="<?= $vista === 'cola_tecnico' ? 'active' : '' ?>">Cola del técnico</a></li>
                     <?php elseif ($rol === 'cliente'): ?>
-                        <li><a href="panel.php?vista=mis_ordenes" class="<?= $vista === 'mis_ordenes' ? 'active' : '' ?>">Mis órdenes (2.1)</a></li>
+                        <li><a href="panel.php?vista=mis_ordenes" class="<?= $vista === 'mis_ordenes' ? 'active' : '' ?>">Mis órdenes</a></li>
                     <?php elseif ($rol === 'admin'): ?>
-                        <li><a href="panel.php?vista=usuarios" class="<?= $vista === 'usuarios' ? 'active' : '' ?>">Usuarios del personal (2.5)</a></li>
+                        <li><a href="panel.php?vista=usuarios" class="<?= $vista === 'usuarios' ? 'active' : '' ?>">Usuarios del personal</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>
 
             <div class="sidebar-footer" id="pie-menu">
                 <small>Modalidad: Solo mostrador local</small>
-                <a href="logout.php" class="btn btn-danger btn-block">Cerrar sesión (1.0)</a>
+                <a href="logout.php" class="btn btn-danger btn-block">Cerrar sesión</a>
             </div>
         </aside>
 
@@ -126,10 +126,10 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
             ?>
                 <div class="page-header">
                     <div>
-                        <h1>Bandeja general de órdenes (2.2)</h1>
+                        <h1>Bandeja general de órdenes</h1>
                         <p>Supervisión de órdenes en taller, asignación de técnicos y entregas en mostrador.</p>
                     </div>
-                    <a href="panel.php?vista=nueva_orden" class="btn btn-primary">+ Registrar nueva orden (2.3)</a>
+                    <a href="panel.php?vista=nueva_orden" class="btn btn-primary">+ Registrar nueva orden</a>
                 </div>
 
                 <section class="grid-4" aria-label="Indicadores del taller">
@@ -182,7 +182,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                         <th scope="row"><span class="folio-tag"><?= e($o['folio']) ?></span></th>
                                         <td><strong><?= e($o['cliente_nombre']) ?></strong><br><small><?= e($o['cliente_tel'] ?? 'Sin teléfono registrado') ?></small></td>
                                         <td><?= e($o['tipo_equipo']) ?> · <?= e($o['marca_modelo']) ?></td>
-                                        <td><span class="badge <?= badgeClass($o['estado']) ?>">● <?= e($o['estado']) ?></span></td>
+                                        <td><span class="badge <?= badgeClass($o['estado']) ?>"><?= e($o['estado']) ?></span></td>
                                         <td><?= e($o['tecnico_nombre'] ?? 'Sin asignar') ?></td>
                                         <td><?= e(date('d/m/Y H:i', strtotime($o['fecha_recepcion']))) ?></td>
                                         <td>
@@ -204,8 +204,8 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
             ?>
                 <div class="page-header">
                     <div>
-                        <h1>Formulario de Recepción · Nueva orden (2.3)</h1>
-                        <p>Captura ágil en mostrador con los 6 campos esenciales (RNF-01).</p>
+                        <h1>Formulario de Recepción · Nueva orden</h1>
+                        <p>Captura ágil en mostrador con los 6 campos esenciales.</p>
                     </div>
                     <a href="panel.php?vista=bandeja" class="btn btn-secondary">← Volver a Bandeja</a>
                 </div>
@@ -264,7 +264,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                             <small>PRÓXIMO FOLIO AUTOGENERADO</small>
                             <p class="folio-big"><?= e($proximoFolio) ?></p>
                             <small>ESTADO INICIAL</small>
-                            <div><span class="badge badge-amber">● Recibida</span></div>
+                            <div><span class="badge badge-amber">Recibida</span></div>
                         </div>
                         <div class="alert-warning" role="note">
                             <strong>Modalidad presencial:</strong> El retiro del equipo se realiza exclusivamente en este mostrador presentando el folio.
@@ -297,7 +297,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
             ?>
                 <div class="page-header">
                     <div>
-                        <h1>Detalle de orden <?= e($orden['folio']) ?> (3.0)</h1>
+                        <h1>Detalle de orden <?= e($orden['folio']) ?></h1>
                         <p>Trazabilidad completa, asignación técnica, entrega y cancelación auditada.</p>
                     </div>
                     <a href="panel.php?vista=bandeja" class="btn btn-secondary">← Volver a Bandeja</a>
@@ -308,7 +308,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                         <section class="card">
                             <div class="card-header-flex">
                                 <h2>Resumen del caso y equipo</h2>
-                                <span class="badge <?= badgeClass($orden['estado']) ?>">● <?= e($orden['estado']) ?></span>
+                                <span class="badge <?= badgeClass($orden['estado']) ?>"><?= e($orden['estado']) ?></span>
                             </div>
                             <dl class="detail-grid">
                                 <div><dt>FOLIO</dt><dd><?= e($orden['folio']) ?></dd></div>
@@ -385,7 +385,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                             </div>
 
                             <div id="panel-cancelar" class="cancel-box hidden" role="region" aria-label="Confirmación de cancelación">
-                                <h3>Confirmación obligatoria (RF-08)</h3>
+                                <h3>Confirmación obligatoria</h3>
                                 <div class="form-group">
                                     <label for="motivo_cancelacion">Motivo obligatorio de cancelación *</label>
                                     <textarea id="motivo_cancelacion" name="motivo_cancelacion" rows="2"
@@ -423,8 +423,8 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
             ?>
                 <div class="page-header">
                     <div>
-                        <h1>Cola de trabajo del Técnico (2.4)</h1>
-                        <p>Diagnóstico y registro de intervenciones técnicas (RF-06).</p>
+                        <h1>Cola de trabajo del Técnico</h1>
+                        <p>Diagnóstico y registro de intervenciones técnicas.</p>
                     </div>
                 </div>
 
@@ -449,7 +449,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                             <th scope="row"><span class="folio-tag"><?= e($o['folio']) ?></span></th>
                                             <td><?= e($o['tipo_equipo']) ?> · <?= e($o['marca_modelo']) ?></td>
                                             <td><?= e($o['falla_reportada']) ?></td>
-                                            <td><span class="badge <?= badgeClass($o['estado']) ?>">● <?= e($o['estado']) ?></span></td>
+                                            <td><span class="badge <?= badgeClass($o['estado']) ?>"><?= e($o['estado']) ?></span></td>
                                             <td>
                                                 <a href="panel.php?vista=cola_tecnico&orden_id=<?= (int)$o['id'] ?>"
                                                    aria-label="Intervenir orden <?= e($o['folio']) ?>">Intervenir →</a>
@@ -462,7 +462,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                     </section>
 
                     <aside class="card">
-                        <h2>Registro de intervención (RF-06)</h2>
+                        <h2>Registro de intervención</h2>
                         <?php if ($ordenActiva): ?>
                             <p><strong><?= e($ordenActiva['folio']) ?></strong> · <?= e($ordenActiva['marca_modelo']) ?> (Cliente: <?= e($ordenActiva['cliente_nombre']) ?>)</p>
                             <form method="POST" action="acciones.php">
@@ -535,7 +535,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
             ?>
                 <div class="page-header">
                     <div>
-                        <h1>Mis órdenes de servicio (2.1)</h1>
+                        <h1>Mis órdenes de servicio</h1>
                         <p>Consulta el estado y el último avance de tus equipos.</p>
                     </div>
                 </div>
@@ -545,7 +545,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                         <section class="card">
                             <div class="card-header-flex">
                                 <h2>Seguimiento del Folio <?= e($ordenActual['folio']) ?></h2>
-                                <span class="badge <?= badgeClass($ordenActual['estado']) ?>">● <?= e($ordenActual['estado']) ?></span>
+                                <span class="badge <?= badgeClass($ordenActual['estado']) ?>"><?= e($ordenActual['estado']) ?></span>
                             </div>
                             <p><?= e($ordenActual['tipo_equipo']) ?> · <?= e($ordenActual['marca_modelo']) ?></p>
 
@@ -602,7 +602,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                         <th scope="row"><span class="folio-tag"><?= e($o['folio']) ?></span></th>
                                         <td><?= e($o['marca_modelo']) ?></td>
                                         <td><?= e($o['falla_reportada']) ?></td>
-                                        <td><span class="badge <?= badgeClass($o['estado']) ?>">● <?= e($o['estado']) ?></span></td>
+                                        <td><span class="badge <?= badgeClass($o['estado']) ?>"><?= e($o['estado']) ?></span></td>
                                         <td><a href="panel.php?vista=mis_ordenes&id=<?= (int)$o['id'] ?>">Ver progreso</a></td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -619,7 +619,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
             ?>
                 <div class="page-header">
                     <div>
-                        <h1>Usuarios del personal del taller (2.5)</h1>
+                        <h1>Usuarios del personal del taller</h1>
                         <p>Administración de cuentas internas de Técnicos, Coordinadores y Administradores.</p>
                     </div>
                 </div>
@@ -651,9 +651,9 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                             <td><?= e(ucfirst($p['rol'])) ?></td>
                                             <td>
                                                 <?php if ((int)$p['activo'] === 1): ?>
-                                                    <span class="badge badge-green">● Activo</span>
+                                                    <span class="badge badge-green">Activo</span>
                                                 <?php else: ?>
-                                                    <span class="badge badge-red">● Inactivo</span>
+                                                    <span class="badge badge-red">Inactivo</span>
                                                 <?php endif; ?>
                                             </td>
                                             <td>

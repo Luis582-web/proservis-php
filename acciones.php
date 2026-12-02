@@ -90,7 +90,7 @@ try {
             throw new Exception('La orden está cerrada. Puedes añadir un comentario desde su detalle.');
         } elseif ($subaccion === 'cancelar') {
             if ($motivo === '') {
-                throw new Exception('RF-08 / RNF-02: Debe indicar un motivo obligatorio para cancelar la orden.');
+                throw new Exception('Debe indicar un motivo para cancelar la orden.');
             }
             $stmt = $pdo->prepare("UPDATE ordenes SET estado = 'Cancelada', motivo_cancelacion = ? WHERE id = ?");
             $stmt->execute([$motivo, $ordenId]);

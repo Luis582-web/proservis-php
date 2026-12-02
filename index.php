@@ -117,16 +117,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                     </div>
 
-                    <div class="login-row">
-                        <a href="#ayuda-acceso">Olvidé mi contraseña</a>
-                    </div>
-
                     <button type="submit" class="btn btn-primary btn-block btn-login">Ingresar <span aria-hidden="true">→</span></button>
                 </form>
 
-                <div class="login-info" id="ayuda-acceso" role="note">
+                <div class="login-info" role="note">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    <span>Tu cuenta muestra las herramientas de tu rol. Si eres cliente, el taller te proporcionará tus datos de acceso al recibir tu equipo. <span class="password-help">¿Olvidaste tu contraseña? Solicítala en el mostrador.</span><span class="login-mobile-note"><?= e($avisoLocal) ?></span></span>
+                    <span>Tu cuenta muestra las herramientas de tu rol. Si eres cliente, el taller te proporcionará tus datos de acceso al recibir tu equipo.<span class="login-mobile-note"><?= e($avisoLocal) ?></span></span>
                 </div>
             </section>
 
