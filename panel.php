@@ -412,7 +412,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                 $stmt->execute([$usuarioId]);
                 $misAsignadas = $stmt->fetchAll();
 
-                $ordenSelId = (int)($_GET['orden_id'] ?? ($misAsignadas[0]['id'] ?? 0));
+                $ordenSelId = (int)($_GET['orden_id'] ?? 0);
                 $ordenActiva = null;
                 foreach ($misAsignadas as $item) {
                     if ((int)$item['id'] === $ordenSelId) {
@@ -428,7 +428,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                     </div>
                 </div>
 
-                <div class="grid-main-aside">
+                <?php if (!isset($_GET['orden_id'])): ?>
                     <section class="card">
                         <h2>Mis órdenes asignadas (<?= count($misAsignadas) ?>)</h2>
                         <div class="table-responsive">
@@ -451,7 +451,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                             <td><?= e($o['falla_reportada']) ?></td>
                                             <td><span class="badge <?= badgeClass($o['estado']) ?>"><?= e($o['estado']) ?></span></td>
                                             <td>
-                                                <a href="panel.php?vista=cola_tecnico&orden_id=<?= (int)$o['id'] ?>"
+                                                <a href="panel.php?vista=cola_tecnico&orden_id=<?= (int)$o['id'] ?>#registro-intervencion"
                                                    aria-label="Intervenir orden <?= e($o['folio']) ?>">Intervenir →</a>
                                             </td>
                                         </tr>
@@ -461,8 +461,10 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                         </div>
                     </section>
 
-                    <aside class="card">
-                        <h2>Registro de intervención</h2>
+                    <?php else: ?>
+                    <p><a href="panel.php?vista=cola_tecnico">← Volver a mis órdenes asignadas</a></p>
+                    <section class="card" aria-labelledby="registro-intervencion">
+                        <h2 id="registro-intervencion" tabindex="-1">Registro de intervención</h2>
                         <?php if ($ordenActiva): ?>
                             <p><strong><?= e($ordenActiva['folio']) ?></strong> · <?= e($ordenActiva['marca_modelo']) ?> (Cliente: <?= e($ordenActiva['cliente_nombre']) ?>)</p>
                             <form method="POST" action="acciones.php">
@@ -497,10 +499,10 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                 <button type="submit" class="btn btn-primary btn-block">Guardar intervención</button>
                             </form>
                         <?php else: ?>
-                            <p>No tiene órdenes activas asignadas en este momento.</p>
+                            <p>La orden seleccionada ya no está disponible en tu cola.</p>
                         <?php endif; ?>
-                    </aside>
-                </div>
+                    </section>
+                <?php endif; ?>
 
             <?php
             // VISTA 2.1: MIS ÓRDENES (CLIENTE - SOLO LECTURA)
@@ -509,7 +511,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                 $stmt->execute([$usuarioId]);
                 $misOrdenes = $stmt->fetchAll();
 
-                $selId = (int)($_GET['id'] ?? ($misOrdenes[0]['id'] ?? 0));
+                $selId = (int)($_GET['id'] ?? 0);
                 $ordenActual = null;
                 foreach ($misOrdenes as $item) {
                     if ((int)$item['id'] === $selId) {
@@ -541,10 +543,11 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                 </div>
 
                 <?php if ($ordenActual): ?>
+                    <p><a href="panel.php?vista=mis_ordenes">← Volver a mis órdenes</a></p>
                     <div class="grid-main-aside">
                         <section class="card">
                             <div class="card-header-flex">
-                                <h2>Seguimiento del Folio <?= e($ordenActual['folio']) ?></h2>
+                                <h2 id="seguimiento" tabindex="-1">Seguimiento del Folio <?= e($ordenActual['folio']) ?></h2>
                                 <span class="badge <?= badgeClass($ordenActual['estado']) ?>"><?= e($ordenActual['estado']) ?></span>
                             </div>
                             <p><?= e($ordenActual['tipo_equipo']) ?> · <?= e($ordenActual['marca_modelo']) ?></p>
@@ -574,7 +577,8 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                             </ul>
                         </aside>
                     </div>
-                <?php elseif (isset($_GET['id'])): ?>
+                <?php else: ?>
+                <?php if (isset($_GET['id'])): ?>
                     <p class="alert-warning">El folio solicitado no está disponible en tu cuenta.</p>
                 <?php endif; ?>
 
@@ -602,7 +606,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                         <td><?= e($o['marca_modelo']) ?></td>
                                         <td><?= e($o['falla_reportada']) ?></td>
                                         <td><span class="badge <?= badgeClass($o['estado']) ?>"><?= e($o['estado']) ?></span></td>
-                                        <td><a href="panel.php?vista=mis_ordenes&id=<?= (int)$o['id'] ?>">Ver progreso</a></td>
+                                        <td><a href="panel.php?vista=mis_ordenes&amp;id=<?= (int)$o['id'] ?>#seguimiento" aria-label="Ver progreso del folio <?= e($o['folio']) ?>">Ver progreso</a></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -610,6 +614,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                     </div>
                     <?php endif; ?>
                 </section>
+                <?php endif; ?>
 
             <?php
             // VISTA 2.5: USUARIOS DEL PERSONAL (ADMINISTRADOR)
@@ -656,6 +661,9 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                                 <?php endif; ?>
                                             </td>
                                             <td>
+                                                <?php if ((int)$p['id'] === $usuarioId): ?>
+                                                    Tu cuenta
+                                                <?php else: ?>
                                                 <form method="POST" action="acciones.php">
                                                     <input type="hidden" name="accion" value="toggle_usuario">
                                                     <input type="hidden" name="target_id" value="<?= (int)$p['id'] ?>">
@@ -664,6 +672,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                                                         <?= (int)$p['activo'] === 1 ? 'Desactivar' : 'Reactivar' ?>
                                                     </button>
                                                 </form>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
@@ -673,7 +682,7 @@ unset($_SESSION['flash'], $_SESSION['flash_error']);
                     </section>
 
                     <aside class="card">
-                        <h2>+ Dar de alta personal</h2>
+                        <h2>Agregar personal al taller</h2>
                         <form method="POST" action="acciones.php">
                             <input type="hidden" name="accion" value="crear_usuario">
                             <div class="form-group">
